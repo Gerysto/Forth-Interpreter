@@ -19,33 +19,18 @@ class exprsVisitor(ParseTreeVisitor):
         return self.visitChildren(ctx)
 
 
-    # Visit a parse tree produced by exprsParser#assignacio.
-    def visitAssignacio(self, ctx:exprsParser.AssignacioContext):
+    # Visit a parse tree produced by exprsParser#expressio.
+    def visitExpressio(self, ctx:exprsParser.ExpressioContext):
         return self.visitChildren(ctx)
 
 
-    # Visit a parse tree produced by exprsParser#write.
-    def visitWrite(self, ctx:exprsParser.WriteContext):
+    # Visit a parse tree produced by exprsParser#printstack.
+    def visitPrintstack(self, ctx:exprsParser.PrintstackContext):
         return self.visitChildren(ctx)
 
 
-    # Visit a parse tree produced by exprsParser#if.
-    def visitIf(self, ctx:exprsParser.IfContext):
-        return self.visitChildren(ctx)
-
-
-    # Visit a parse tree produced by exprsParser#while.
-    def visitWhile(self, ctx:exprsParser.WhileContext):
-        return self.visitChildren(ctx)
-
-
-    # Visit a parse tree produced by exprsParser#return.
-    def visitReturn(self, ctx:exprsParser.ReturnContext):
-        return self.visitChildren(ctx)
-
-
-    # Visit a parse tree produced by exprsParser#call.
-    def visitCall(self, ctx:exprsParser.CallContext):
+    # Visit a parse tree produced by exprsParser#pop.
+    def visitPop(self, ctx:exprsParser.PopContext):
         return self.visitChildren(ctx)
 
 
@@ -54,63 +39,23 @@ class exprsVisitor(ParseTreeVisitor):
         return self.visitChildren(ctx)
 
 
-    # Visit a parse tree produced by exprsParser#sumsub.
-    def visitSumsub(self, ctx:exprsParser.SumsubContext):
+    # Visit a parse tree produced by exprsParser#operador.
+    def visitOperador(self, ctx:exprsParser.OperadorContext):
         return self.visitChildren(ctx)
 
 
-    # Visit a parse tree produced by exprsParser#pow.
-    def visitPow(self, ctx:exprsParser.PowContext):
-        return self.visitChildren(ctx)
-
-
-    # Visit a parse tree produced by exprsParser#id.
-    def visitId(self, ctx:exprsParser.IdContext):
-        return self.visitChildren(ctx)
-
-
-    # Visit a parse tree produced by exprsParser#muldiv.
-    def visitMuldiv(self, ctx:exprsParser.MuldivContext):
-        return self.visitChildren(ctx)
-
-
-    # Visit a parse tree produced by exprsParser#relational.
-    def visitRelational(self, ctx:exprsParser.RelationalContext):
-        return self.visitChildren(ctx)
-
-
-    # Visit a parse tree produced by exprsParser#equality.
-    def visitEquality(self, ctx:exprsParser.EqualityContext):
-        return self.visitChildren(ctx)
-
-
-    # Visit a parse tree produced by exprsParser#truefalse.
-    def visitTruefalse(self, ctx:exprsParser.TruefalseContext):
-        return self.visitChildren(ctx)
-
-
-    # Visit a parse tree produced by exprsParser#lpar.
-    def visitLpar(self, ctx:exprsParser.LparContext):
-        return self.visitChildren(ctx)
-
-
-    # Visit a parse tree produced by exprsParser#argumentsbuit.
-    def visitArgumentsbuit(self, ctx:exprsParser.ArgumentsbuitContext):
-        return self.visitChildren(ctx)
-
-
-    # Visit a parse tree produced by exprsParser#lparcall.
-    def visitLparcall(self, ctx:exprsParser.LparcallContext):
-        return self.visitChildren(ctx)
-
-
-    # Visit a parse tree produced by exprsParser#argumentsbuitcall.
-    def visitArgumentsbuitcall(self, ctx:exprsParser.ArgumentsbuitcallContext):
+    # Visit a parse tree produced by exprsParser#op.
+    def visitOp(self, ctx:exprsParser.OpContext):
         return self.visitChildren(ctx)
 
 
     # Visit a parse tree produced by exprsParser#function.
     def visitFunction(self, ctx:exprsParser.FunctionContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by exprsParser#blocDeFuncio.
+    def visitBlocDeFuncio(self, ctx:exprsParser.BlocDeFuncioContext):
         return self.visitChildren(ctx)
 
 

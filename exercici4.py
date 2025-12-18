@@ -6,9 +6,8 @@ from exprsVisitor import exprsVisitor
 class TreeVisitor(exprsVisitor):
 
     def __init__(self):
-        self.nivell = 0
-        self.ts = [{}]
         self.tf = {}
+        self.stack = []
     
     # Visit a parse tree produced by exprsParser#function.
     def visitFunction(self, ctx):
@@ -153,6 +152,77 @@ class TreeVisitor(exprsVisitor):
         while (bolea):
             self.visit(bloc)
             bolea = self.visit(cond)
+    
+
+    # Visit a parse tree produced by exprsParser#root.
+    def visitRoot(self, ctx):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by exprsParser#bloc.
+    def visitBloc(self, ctx):
+        l = list(ctx.getChildren())
+        for child in l:
+            self.visit(child)
+
+    # Visit a parse tree produced by exprsParser#expressio.
+    def visitExpressio(self, ctx):
+        [expr] = list(ctx.getChildren())
+        self.visit(expr)
+
+
+    # Visit a parse tree produced by exprsParser#printstack.
+    def visitPrintstack(self, ctx):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by exprsParser#pop.
+    def visitPop(self, ctx):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by exprsParser#numero.
+    def visitNumero(self, ctx):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by exprsParser#operador.
+    def visitOperador(self, ctx):
+        [OP] = list(ctx.getChildren())
+        op = OP.getText()
+        
+        if (len(stack) < 2):
+            print("Error al visitar operador. Falten elements a l'stack!")
+        
+        dre = self.stack.pop()
+        esq = self.stack.pop()
+        
+        match op:
+            case '+':
+                self.stack.append(esq + dre)
+            case '-':
+                self.stack.append(esq - dre)
+            case '*':
+                self.stack.append(esq * dre)
+            case '/':
+                self.stack.append(esq / dre)
+            case 'mod':
+                self.stack.append(esq % dre)
+
+
+    # Visit a parse tree produced by exprsParser#op.
+    def visitOp(self, ctx):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by exprsParser#function.
+    def visitFunction(self, ctx):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by exprsParser#blocDeFuncio.
+    def visitBlocDeFuncio(self, ctx):
+        return self.visitChildren(ctx)
 
 
 
