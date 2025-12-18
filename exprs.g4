@@ -2,40 +2,32 @@
 
 grammar exprs;
 
-root : (func | bloc)* EOF ;         
+root : (bloc)* EOF ;         
 
 bloc : instr+ 
      ;
 
-instr : ID ':=' expr                        # assignacio
-      | 'write' expr                        # write
-      | 'if' exprel 'then' bloc 'end'       # if
-      | 'while' exprel 'do' bloc 'end'      # while
-      | 'return' expr                       # return
-      | ID'('l_par_call')'                  # call
+instr : expr                           # expressio
+      | '.s'                           # printstack
+      | '.'                            # pop
       ;
 
-expr : <assoc=right> expr '^' expr           # pow
-     | expr ('*' | '/') expr                 # muldiv 
-     | expr ('+' | '-') expr                 # sumsub
-     | NUM                                   # numero
-     | ID                                    # id
+expr : NUM                              # numero
+     | op                               # operador
      ;
 
-exprel : expr ('=<' | '=>' | '>' | '<') expr      # relational
-       | expr ('==' | '<>') expr                  # equality
-       | ('false' | 'true')                       # truefalse
-       ;
-
-l_par : ID (',' ID)*    # lpar
-      |                 # argumentsbuit 
-      ;
-
-l_par_call : expr (',' expr)*      # lparcall
-           |                       # argumentsbuitcall
-           ;
-func : 'function' ID'(' l_par ')' bloc 'end' # function
+op   : '+'
+     | '-'
+     | '*'
+     | '/'
+     | 'mod'
      ;
+
+func : ':' ID blocfunc ';'              # function
+     ;
+
+blocfunc : (expr | 'recurse')           # blocfunc
+         ;
 
 NUM : [0-9]+ ;
 ID : [a-zA-Z]+;
