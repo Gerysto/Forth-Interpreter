@@ -1,0 +1,25 @@
+1 2 3 .s            2drop drop
+.s
+5 2 .s - .s .
+.s
+7 2 mod .
+.s
+1 2 3 .s swap .s    2drop drop
+.s
+1 2 3 4 .s 2swap .s 2drop 2drop
+.s
+1 2 .s dup .s       2drop drop
+.s
+1 2 3 .s 2dup .s    2drop 2drop drop
+.s
+1 2 .s over .s      2drop drop
+.s
+1 2 3 4 .s 2over .s 2drop 2drop 2drop
+.s
+1 2 3 .s rot .s     2drop drop
+.s
+1 2 .s drop .s      drop
+.s
+1 2 3 .s 2drop .s   drop
+.s
+2 3 <> -1 and .

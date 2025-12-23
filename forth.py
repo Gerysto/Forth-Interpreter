@@ -1,0 +1,211 @@
+from antlr4 import *
+from forthLexer import forthLexer
+from forthParser import forthParser
+from forthVisitor import forthVisitor
+
+class EmptyStackError(RuntimeError):
+    def __init__(self):
+        super().__init__('Error: pila buida!')
+
+class TreeVisitor(forthVisitor):
+
+    def __init__(self):
+        self.tf = {}
+        self.stack = []
+    
+    # Visit a parse tree produced by forthParser#root.
+    def visitRoot(self, ctx):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by forthParser#numero.
+    def visitNumero(self, ctx):
+        [num] = list(ctx.getChildren())
+        self.stack.append(int(num.getText()))
+        return
+
+
+    # Visit a parse tree produced by forthParser#operador.
+    def visitOperador(self, ctx):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by forthParser#relacional.
+    def visitRelacional(self, ctx):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by forthParser#manipulacioStack.
+    def visitManipulacioStack(self, ctx):
+        return self.visitChildren(ctx)
+
+    # Visit a parse tree produced by forthParser#printstack.
+    def visitPrintStack(self, ctx):
+        [printstack] = list(ctx.getChildren())
+        print(self.stack)
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by forthParser#pop.
+    def visitPop(self, ctx):
+        [pop] = list(ctx.getChildren())
+        
+        if not self.stack: 
+            raise EmptyStackError()
+        
+        print(self.stack.pop())
+        return
+
+    # Visit a parse tree produced by forthParser#op.
+    def visitOp(self, ctx):
+        [operador] = list(ctx.getChildren())
+        str_op = operador.getText()
+
+        if len(self.stack) < 2: raise EmptyStackError()
+        
+        [a, b] = self.stack[-2:]
+        del self.stack[-2:]
+        
+        match str_op:
+            case '+':
+                res = a + b
+            case '-':
+                res = a - b
+            case '*':
+                res = a * b
+            case '/':
+                res = a // b
+            case 'mod':
+                res = a % b
+        
+        self.stack.append(res)
+        return
+
+    # Visit a parse tree produced by forthParser#rel.
+    def visitRel(self, ctx):
+        [op] = list(ctx.getChildren())
+        
+        if len(self.stack) < 2: raise EmptyStackError()
+        
+        [a, b] = self.stack[-2:]
+        del self.stack[-2:]
+        
+        match op.getText():
+            case '<':
+                res = a < b
+            case '>':
+                res = a > b
+            case '<=':
+                res = a <= b
+            case '>=':
+                res = a >= b
+            case '==':
+                res = a == b
+            case '<>':
+                res = a != b
+        
+        if res:
+            self.stack.append(-1)
+        else:
+            self.stack.append(0)
+
+        return
+
+    # A forth, les operacions booleanes es fan bit a bit
+    # Això fa que si -1 = true i 0 = false, coincideixin
+    # amb les operacions booleanes que fem servir normalment
+    def visitBool(self, ctx:forthParser.BoolContext):
+        [op] = list(ctx.getChildren())
+        
+        if op.getText() == 'not':
+            if len(self.stack) < 1: raise EmptyStackError()
+            val = self.stack.pop()
+            self.stack.append(~val)
+            return
+        
+        if len(self.stack) < 2: raise EmptyStackError()
+        [a, b] = self.stack[-2:]
+        del self.stack[-2:]
+
+        match op.getText(): 
+            case 'and': self.stack.append(a&b)
+            case 'or':  self.stack.append(a|b)
+
+
+    # Visit a parse tree produced by forthParser#stackOp.
+    def visitStackOp(self, ctx):
+        [op] = list(ctx.getChildren())
+        str_op = op.getText()
+        
+        match str_op:
+            case 'swap':
+                if len(self.stack) < 2: raise EmptyStackError()
+
+                [a, b] = self.stack[-2:]
+                del self.stack[-2:]
+                self.stack = self.stack + [b, a]
+
+            case '2swap':
+                if len(self.stack) < 4: raise EmptyStackError()
+
+                [a1, a2, b1, b2] = self.stack[-4:]
+                del self.stack[-4:]
+                self.stack = self.stack + [b1, b2, a1, a2]
+
+            case 'dup':
+                if len(self.stack) < 1: raise EmptyStackError()
+                self.stack.append(self.stack[-1])
+
+            case '2dup':
+                if len(self.stack) < 2: raise EmptyStackError()
+                self.stack = self.stack + self.stack[-2:]
+            
+            case 'over':
+                if len(self.stack) < 2: raise EmptyStackError()
+                self.stack.append(self.stack[-2])
+            
+            case '2over':
+                if len(self.stack) < 4: raise EmptyStackError()
+                self.stack = self.stack + self.stack[-4:-2]
+            
+            case 'rot':
+                if len(self.stack) < 3: raise EmptyStackError()
+                [a,b,c] = self.stack[-3:]
+                del self.stack[-3:]
+                self.stack = self.stack + [b,c,a]
+
+            case 'drop':
+                if len(self.stack) < 1: raise EmptyStackError()
+                self.stack.pop()
+
+            case '2drop':
+                if len(self.stack) < 2: raise EmptyStackError()
+                del self.stack[-2:]
+        return
+    
+    # Visit a parse tree produced by forthParser#function.
+    def visitFunction(self, ctx):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by forthParser#blocDeFuncio.
+    def visitBlocDeFuncio(self, ctx):
+        return self.visitChildren(ctx)
+
+
+
+input_stream = FileStream("tests/input.txt")
+#input_stream = InputStream("2 2 4 4 + + .")#input('? '))
+lexer = forthLexer(input_stream)
+token_stream = CommonTokenStream(lexer)
+parser = forthParser(token_stream)
+tree = parser.root()
+#print(tree.toStringTree(recog=parser))
+print('👉')
+visitor = TreeVisitor()
+try:
+    visitor.visit(tree)
+except ZeroDivisionError:
+    print("Intent de divisió entre zero!")
+except EmptyStackError as e:
+    print(e)
