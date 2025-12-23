@@ -185,13 +185,13 @@ class TreeVisitor(forthVisitor):
     
 
     def visitRecurse(self, ctx):
-        [recurse] = list(self.getChildren())
+        [recurse] = list(ctx.getChildren())
         curr_func = self.call_stack[-1]
         self.visit(self.tf[curr_func])
         return
     
     def visitConditional(self, ctx):
-        l = list(self.getChildren())
+        l = list(ctx.getChildren())
         if len(l) == 3: 
             [IF, blockTrue, ENDIF] = l
             cond = self.stack.pop()
@@ -210,18 +210,26 @@ class TreeVisitor(forthVisitor):
         
         return
 
-input_stream = FileStream("tests/input.txt")
-#input_stream = InputStream("2 2 4 4 + + .")#input('? '))
+# input_stream = FileStream("tests/input.txt")
+input_stream = FileStream("tests/funcTest.txt")
+
 lexer = forthLexer(input_stream)
+lexer.removeErrorListeners()
 token_stream = CommonTokenStream(lexer)
+
 parser = forthParser(token_stream)
+parser.removeErrorListeners()
 tree = parser.root()
-#print(tree.toStringTree(recog=parser))
-print('👉')
-visitor = TreeVisitor()
-try:
-    visitor.visit(tree)
-except ZeroDivisionError:
-    print("Intent de divisió entre zero!")
-except EmptyStackError as e:
-    print(e)
+
+if parser.getNumberOfSyntaxErrors() == 0:
+    visitor = TreeVisitor()
+    try:
+        print('👉')
+        visitor.visit(tree)
+    except ZeroDivisionError:
+        print("Intent de divisió entre zero!")
+    except EmptyStackError as e:
+        print(e)
+else:
+    print(parser.getNumberOfSyntaxErrors(), 'errors de sintaxi.')
+    print(tree.toStringTree(recog=parser))
