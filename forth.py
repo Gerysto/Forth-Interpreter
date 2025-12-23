@@ -10,12 +10,9 @@ class EmptyStackError(RuntimeError):
 class TreeVisitor(forthVisitor):
 
     def __init__(self):
+        self.call_stack = []
         self.tf = {}
         self.stack = []
-    
-    # Visit a parse tree produced by forthParser#root.
-    def visitRoot(self, ctx):
-        return self.visitChildren(ctx)
 
 
     # Visit a parse tree produced by forthParser#numero.
@@ -25,25 +22,11 @@ class TreeVisitor(forthVisitor):
         return
 
 
-    # Visit a parse tree produced by forthParser#operador.
-    def visitOperador(self, ctx):
-        return self.visitChildren(ctx)
-
-
-    # Visit a parse tree produced by forthParser#relacional.
-    def visitRelacional(self, ctx):
-        return self.visitChildren(ctx)
-
-
-    # Visit a parse tree produced by forthParser#manipulacioStack.
-    def visitManipulacioStack(self, ctx):
-        return self.visitChildren(ctx)
-
     # Visit a parse tree produced by forthParser#printstack.
     def visitPrintStack(self, ctx):
         [printstack] = list(ctx.getChildren())
         print(self.stack)
-        return self.visitChildren(ctx)
+        return
 
 
     # Visit a parse tree produced by forthParser#pop.
@@ -56,6 +39,16 @@ class TreeVisitor(forthVisitor):
         print(self.stack.pop())
         return
 
+    # Visit a parse tree produced by forthParser#cridaFuncio.
+    def visitCridaFuncio(self, ctx):
+        [id_funcio] = list(ctx.getChildren())
+
+        self.call_stack.append(id_funcio.getText())
+        self.visit(self.tf[id_funcio.getText()])
+        self.call_stack.pop()
+        
+        return
+    
     # Visit a parse tree produced by forthParser#op.
     def visitOp(self, ctx):
         [operador] = list(ctx.getChildren())
@@ -130,7 +123,8 @@ class TreeVisitor(forthVisitor):
         match op.getText(): 
             case 'and': self.stack.append(a&b)
             case 'or':  self.stack.append(a|b)
-
+        
+        return
 
     # Visit a parse tree produced by forthParser#stackOp.
     def visitStackOp(self, ctx):
@@ -185,14 +179,36 @@ class TreeVisitor(forthVisitor):
     
     # Visit a parse tree produced by forthParser#function.
     def visitFunction(self, ctx):
-        return self.visitChildren(ctx)
+        [DosPunts, id_funcio, block, PuntIComa] = list(ctx.getChildren())
+        self.tf[id_funcio.getText()] = block
+        return
+    
 
+    def visitRecurse(self, ctx):
+        [recurse] = list(self.getChildren())
+        curr_func = self.call_stack[-1]
+        self.visit(self.tf[curr_func])
+        return
+    
+    def visitConditional(self, ctx):
+        l = list(self.getChildren())
+        if len(l) == 3: 
+            [IF, blockTrue, ENDIF] = l
+            cond = self.stack.pop()
 
-    # Visit a parse tree produced by forthParser#blocDeFuncio.
-    def visitBlocDeFuncio(self, ctx):
-        return self.visitChildren(ctx)
+            if cond != 0 :
+                self.visit(blockTrue)
 
+        elif len(l) == 5:
+            [IF, blockTrue, ELSE, blockFalse, ENDIF] = l
+            cond = self.stack.pop()
 
+            if cond != 0:
+                self.visit(blockTrue)
+            else:
+                self.visit(blockFalse)
+        
+        return
 
 input_stream = FileStream("tests/input.txt")
 #input_stream = InputStream("2 2 4 4 + + .")#input('? '))
