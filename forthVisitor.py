@@ -14,6 +14,16 @@ class forthVisitor(ParseTreeVisitor):
         return self.visitChildren(ctx)
 
 
+    # Visit a parse tree produced by forthParser#block.
+    def visitBlock(self, ctx:forthParser.BlockContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by forthParser#statement.
+    def visitStatement(self, ctx:forthParser.StatementContext):
+        return self.visitChildren(ctx)
+
+
     # Visit a parse tree produced by forthParser#numero.
     def visitNumero(self, ctx:forthParser.NumeroContext):
         return self.visitChildren(ctx)
@@ -49,6 +59,11 @@ class forthVisitor(ParseTreeVisitor):
         return self.visitChildren(ctx)
 
 
+    # Visit a parse tree produced by forthParser#cridaFuncio.
+    def visitCridaFuncio(self, ctx:forthParser.CridaFuncioContext):
+        return self.visitChildren(ctx)
+
+
     # Visit a parse tree produced by forthParser#op.
     def visitOp(self, ctx:forthParser.OpContext):
         return self.visitChildren(ctx)
@@ -74,8 +89,13 @@ class forthVisitor(ParseTreeVisitor):
         return self.visitChildren(ctx)
 
 
-    # Visit a parse tree produced by forthParser#blocDeFuncio.
-    def visitBlocDeFuncio(self, ctx:forthParser.BlocDeFuncioContext):
+    # Visit a parse tree produced by forthParser#recurse.
+    def visitRecurse(self, ctx:forthParser.RecurseContext):
+        return self.visitChildren(ctx)
+
+
+    # Visit a parse tree produced by forthParser#conditional.
+    def visitConditional(self, ctx:forthParser.ConditionalContext):
         return self.visitChildren(ctx)
 
 
