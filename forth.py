@@ -4,8 +4,7 @@ from forthParser import forthParser
 from forthVisitor import forthVisitor
 
 class EmptyStackError(RuntimeError):
-    def __init__(self):
-        super().__init__('Error: pila buida!')
+    super
 
 class TreeVisitor(forthVisitor):
 
@@ -210,26 +209,31 @@ class TreeVisitor(forthVisitor):
         
         return
 
+def interpret(input: str):
+    input_stream = InputStream(input)
+    lexer = forthLexer(input_stream)
+    lexer.removeErrorListeners()
+    token_stream = CommonTokenStream(lexer)
+
+    parser = forthParser(token_stream)
+    parser.removeErrorListeners()
+    tree = parser.root()
+
+    if parser.getNumberOfSyntaxErrors() == 0:
+        visitor = TreeVisitor()
+        try:
+            visitor.visit(tree)
+        except ZeroDivisionError:
+            print("Error: Intent de divisió entre zero!")
+        except EmptyStackError as e:
+            print("Error: Pila buida!")
+    else:
+        print(parser.getNumberOfSyntaxErrors(), 'errors de sintaxi.')
+        print(tree.toStringTree(recog=parser))
+
+
+
+
 # input_stream = FileStream("tests/input.txt")
-input_stream = FileStream("tests/funcTest.txt")
+# input_stream = FileStream("tests/funcTest.txt")
 
-lexer = forthLexer(input_stream)
-lexer.removeErrorListeners()
-token_stream = CommonTokenStream(lexer)
-
-parser = forthParser(token_stream)
-parser.removeErrorListeners()
-tree = parser.root()
-
-if parser.getNumberOfSyntaxErrors() == 0:
-    visitor = TreeVisitor()
-    try:
-        print('👉')
-        visitor.visit(tree)
-    except ZeroDivisionError:
-        print("Intent de divisió entre zero!")
-    except EmptyStackError as e:
-        print(e)
-else:
-    print(parser.getNumberOfSyntaxErrors(), 'errors de sintaxi.')
-    print(tree.toStringTree(recog=parser))

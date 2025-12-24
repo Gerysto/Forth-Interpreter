@@ -1,0 +1,116 @@
+>>> from forth import interpret
+
+
+# Trobar el màxim d'una llista de naturals (acabada en -1): 
+#
+# Cobertura: 
+#   - 2dup, over
+#   - if, else, endif i <>
+#   - definicions i crides a funcions i recursivitat 
+#   - nombres negatius (-1 == false)
+
+
+>>> data = '\n'.join([
+... ': keepmax 2dup >= if drop else swap drop endif ;',
+... ': findmax over -1 <> if keepmax recurse endif ;',
+... '-1 3 9 2 14 7 1 2 3 findmax .'
+... '-1 34 19 45 102 32 13 101 42 findmax .'
+... '-1 1 2 2 2 1 2 2 findmax .'
+... '-1 1 0 5 8 0 1 3 5 findmax .'
+... ])
+
+>>> interpret(data)
+14
+102
+2
+8
+
+
+# Comptar els digits d'un nombre natural:
+# Cobertura:
+#   - suma i divisió (+), (/)
+#   - dup, over, swap
+#   - if, else, endif
+
+>>> data = '\n'.join([
+... ': countaux over if 1 + swap 10 / swap recurse else swap drop endif ;',
+... ': comptardigits dup if 0 countaux else drop 1 endif ;',
+... '12345678901234567 comptardigits .',
+... '777 comptardigits .',
+... '9999999 comptardigits .',
+... '0 comptardigits .'
+... ])
+
+>>> interpret(data)
+17
+3
+7
+1
+
+# N termes de la seqüència de fibonacci:
+#
+# Cobertura:
+#   - 2over, dup, rot, drop
+#   - if / else / endif
+#   - '.s'
+#   - funcions i recursivitat
+#   - resta '-'
+
+>>> data = '\n'.join([
+... ': fibrec'
+... '   dup 0 >' 
+... '   if'
+... '       1 2over + rot rot - recurse'
+... '   else'
+... '       drop'
+... '   endif ;'
+... ': fibseq 0 1 rot 2 - fibrec ;'
+... '10 fibseq .s'])
+
+>>> interpret(data)
+[0, 1, 1, 2, 3, 5, 8, 13, 21, 34]
+
+
+# Esbrinar si un nombre és primer (cercant fins l'arrel quadrada):
+#
+# Cobertura:
+#   - multiplicació '*', mòdul 'mod'
+#   - dup, 2dup
+#   - relacionals/booleans '<', '>', i 'not'
+#   - 
+
+>>> data = '\n'.join([
+... ': divides 2dup mod if 0 else -1 endif ;',
+... ': isprimerec ',
+... '    2dup dup * >',
+... '    if',
+... '        divides not',
+... '        if 1 + recurse endif',
+... '    endif ;',
+... ': isprime 2 isprimerec dup * < ;',
+... '2 isprime .',
+... '6 isprime .',
+... '17 isprime .',
+... '81 isprime .',
+... '53 isprime .',
+... '997 isprime .'
+... ])
+
+>>> interpret(data)
+-1
+0
+-1
+0
+-1
+-1
+
+# Errors d'execució:
+
+>>> interpret('2 5 5 - .s / .')
+[2, 0]
+Error: Intent de divisió entre zero!
+
+>>> interpret('1 2 3 4 . 2drop . .')
+4
+1
+Error: Pila buida!

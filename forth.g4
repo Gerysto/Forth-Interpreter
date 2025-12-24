@@ -1,5 +1,3 @@
-// Gramàtica senzilla
-
 grammar forth ;
 
 root : (function | word)* EOF

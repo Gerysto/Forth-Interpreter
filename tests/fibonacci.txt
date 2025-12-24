@@ -1,0 +1,12 @@
+: fib_rec
+    dup 0 > 
+    if
+        1 2over + rot rot - recurse 
+    else 
+        drop
+    endif 
+;
+
+: fib_seq 0 1 rot 2 - fib_rec ;
+
+10 fib_seq .s

@@ -1,0 +1,6 @@
+: countaux over if 1 + swap 10 / swap recurse else swap drop endif ;
+: comptardigits dup if 0 countaux else drop 1 endif ;
+12345678901234567 comptardigits .
+777 comptardigits .
+9999999 comptardigits .
+0 comptardigits 
