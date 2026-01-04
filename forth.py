@@ -4,9 +4,14 @@ from forthParser import forthParser
 from forthTreeVisitor import TreeVisitor
 from forthTreeVisitor import EmptyStackError
 
-def interpret(input: str):
+def interpret(codi_font: str):
+    """
+    Interpreta i executa el codi Forth donat com a string.
 
-    input_stream = InputStream(input)
+    Mostra missatges d'error en cas d'errors de sintaxi
+    o d'execució.
+    """
+    input_stream = InputStream(codi_font)
     lexer = forthLexer(input_stream)
     lexer.removeErrorListeners()
     token_stream = CommonTokenStream(lexer)
@@ -24,7 +29,7 @@ def interpret(input: str):
         except EmptyStackError:
             print("Error: Pila buida!")
         except Exception as e:
-            print("Error: Excepció en temps d'execució!")
+            print("Error: Excepció en temps d'execució!", e)
     else:
         print(parser.getNumberOfSyntaxErrors(), 'errors de sintaxi.')
         print(tree.toStringTree(recog=parser))
