@@ -1,5 +1,8 @@
 >>> from forth import interpret
 
+# ----------------------------------------------------------
+#   Proves genèriques (casos d'ús típics): 
+# ----------------------------------------------------------
 
 # Trobar el màxim d'una llista de naturals (acabada en -1): 
 #
@@ -104,7 +107,180 @@
 -1
 -1
 
-# Errors d'execució:
+# ----------------------------------------------------------
+#   Probes concretes: (tests unitaris de cada funcionalitat)
+# ----------------------------------------------------------
+
+# Print Stack (.s):
+>>> interpret('1 2 3 .s')
+[1, 2, 3]
+
+
+# Pop i print (.):
+>>> interpret('1 2 3 . .s')
+3
+[1, 2]
+
+# ------------------ Aritmètics ------------------ #
+
+# Suma:
+>>> interpret('2 4 + .')
+6
+
+
+# Resta:
+>>> interpret('5 2 - .')
+3
+
+
+# Multiplicació:
+>>> interpret('7 4 * .')
+28
+
+
+# Divisió (entera):
+>>> interpret('7 3 / .')
+2
+
+
+# Módul:
+>>> interpret('7 3 mod .')
+1
+
+
+# ------------------ Manipulació Stack ------------------ #
+
+# Swap:
+>>> interpret('1 2 3 .s swap .s')
+[1, 2, 3]
+[1, 3, 2]
+
+# 2 Swap:
+>>> interpret('1 2 3 4 .s 2swap .s')
+[1, 2, 3, 4]
+[3, 4, 1, 2]
+
+
+# Dup:
+>>> interpret('1 2 .s dup .s')
+[1, 2]
+[1, 2, 2]
+
+# 2 Dup:
+>>> interpret('1 2 3 .s 2dup .s')
+[1, 2, 3]
+[1, 2, 3, 2, 3]
+
+
+# Over:
+>>> interpret('1 2 .s over .s')
+[1, 2]
+[1, 2, 1]
+
+# 2 Over:
+>>> interpret('1 2 3 4 .s 2over .s')
+[1, 2, 3, 4]
+[1, 2, 3, 4, 1, 2]
+
+
+# Rot:
+>>> interpret('1 2 3 .s rot .s')
+[1, 2, 3]
+[2, 3, 1]
+
+
+# Drop:
+>>> interpret('1 2 .s drop .s')
+[1, 2]
+[1]
+
+
+# 2 Drop:
+>>> interpret('1 2 3 .s 2drop .s')
+[1, 2, 3]
+[1]
+
+# ------------------ Relacionals ------------------ #
+
+# Menor que (<):
+>>> interpret('4 6 < .s')
+[-1]
+>>> interpret('9 6 < .s')
+[0]
+>>> interpret('3 3 < .s')
+[0]
+
+# Major que (>):
+>>> interpret('4 6 > .s')
+[0]
+>>> interpret('9 6 > .s')
+[-1]
+>>> interpret('3 3 > .s')
+[0]
+
+# Menor o igual que (<=):
+>>> interpret('4 6 <= .s')
+[-1]
+>>> interpret('9 6 <= .s')
+[0]
+>>> interpret('3 3 <= .s')
+[-1]
+
+# Major o igual que (>=):
+>>> interpret('4 6 >= .s')
+[0]
+>>> interpret('9 6 >= .s')
+[-1]
+>>> interpret('3 3 >= .s')
+[-1]
+
+# Igual (==):
+>>> interpret('4 6 == .s')
+[0]
+>>> interpret('9 6 == .s')
+[0]
+>>> interpret('3 3 == .s')
+[-1]
+
+# Diferent (<>):
+>>> interpret('4 6 <> .s')
+[-1]
+>>> interpret('9 6 <> .s')
+[-1]
+>>> interpret('3 3 <> .s')
+[0]
+
+
+# ------------------ Booleans------------------ #
+
+# And:
+>>> interpret(' 0  0 and .s')
+[0]
+>>> interpret(' 0 -1 and .s')
+[0]
+>>> interpret('-1  0 and .s')
+[0]
+>>> interpret('-1 -1 and .s')
+[-1]
+
+# Or:
+>>> interpret(' 0  0 or .s')
+[0]
+>>> interpret(' 0 -1 or .s')
+[-1]
+>>> interpret('-1  0 or .s')
+[-1]
+>>> interpret('-1 -1 or .s')
+[-1]
+
+# Not:
+>>> interpret(' 0 not .s')
+[-1]
+>>> interpret('-1 not .s')
+[0]
+
+
+# ------------------ Errors d'execució ------------------ #
 
 >>> interpret('2 5 5 - .s / .')
 [2, 0]

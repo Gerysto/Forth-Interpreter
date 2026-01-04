@@ -1,4 +1,4 @@
-# Practica LP: Mini forth
+# Pràctica LP: Mini Forth
 
 **Autor:** Gerard Félez Guerrero (gerard.felez@estudiantat.upc.edu)
 
@@ -39,7 +39,7 @@ En cas d'haver seguit aquest procediment, per poder executar el codi del project
 source lp/bin/activate
 ```
 
-## Utilització:
+## Utilització
 
 Un cop instal·lat el programari, per executar el codi només cal:
 
@@ -83,7 +83,7 @@ En l'exemple anterior, `factorial.fth` contenia el següent codi, que calcula `4
 4 factorial .
 ```
 
-## Jocs de prova:
+## Jocs de prova
 
 Aquest projecte inclou també un conjunt de jocs de prova implementats amb doctests de python. Vegeu el fitxer [test.txt](test.txt), que els conté.
 
@@ -95,8 +95,20 @@ make test
 
 Si tot va bé i els tests passen, l'_output_ hauria de ser buit. En cas contrari es mostraran els jocs de prova que hàgin fallat.
 
+He dividit els jocs de prova en dues categories:
 
-## Implementació: 
+- **Proves genèriques:** Consta de diversos casos d'ús senzills però que combinen múltiples funcionalitats del llenguatge per garantir que quan aquestes es combinen, tot segueix funcionant. Els casos d'ús provats són:
+  
+  - Trobar el màxim d'una llista de naturals (acabada en -1)
+  - Comptar els digits d'un nombre natural
+  - Trobar N termes de la seqüència de fibonacci
+  - Esbrinar si un nombre és primer (cercant fins l'arrel quadrada)
+
+- **Proves concretes:** Es proven per separat totes les paraules `word` per verificar que el seu comportament individual sigui l'esperat. Aquí també s'inclouen les proves relacionades amb el control d'excepcions i errors. Algunes d'aquestes són extretes dels exemples de la documentació de la pràctica.
+
+Aquests jocs de prova estàn pensats per garantir que, si qualsevol funcionalitat estiguès mal implementada, algun dels tests falli.
+
+## Implementació
 
 #### Arquitectura general:
 
@@ -126,7 +138,7 @@ Operen a nivell de bits, aprofitant que -1 i 0 representen cert i fals respectiv
 `swap`, `dup`, `over`, `rot`, `drop` i les seves variants `2swap`, `2dup`, `2over`, `2drop`.
 Permeten reordenar, duplicar o eliminar elements propers al cim de la pila.
 
-#### Funcions i control de flux
+#### Funcions i control de flux:
 
 - **Definició de funcions:**
 Les funcions es defineixen amb l'estructura `:` `nom_funcio` `cos (codi)` `;`. El visitor n'emmagatzema el cos a la taula de funcions (tf) indexat amb el nom de la funció (sense executar-la en el moment de la definició).
@@ -169,11 +181,11 @@ on `block` és un conjunt de `statements`. Cadascun dels quals pot ser:
 - un condicional `conditional`
 - una crida recursiva `recurse`
 
-Això permet que la paraula `recurse` només es pugui fer dins d'una funció i que passi el mateix amb els condicionals (altrament es consideraria un error sintàctic).
+Això permet que la paraula `recurse` i les estructures condicionals `if..else..endif`només es puguin fer servir dins de funcions (altrament es consideraria un error sintàctic).
 
 Per acabar, al final del fitxer de la gramàtica, he afegit una regla `LEXICAL_ERROR` que permet que el parseig no acabi després de trobar el primer error lèxic. D'aquesta manera, en cas de tenir més d'un error, es mostraran tots (no només el primer).
 
-## Decisions de disseny:
+## Decisions de disseny
 
 Durant l'elaboració del projecte, he hagut de prendre diverses decisions pel meu compte allà on la documentació de la pràctica no especificava el funcionament exacte de certes situacions.
 
