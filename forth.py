@@ -8,27 +8,28 @@ class EmptyStackError(RuntimeError):
 
 class TreeVisitor(forthVisitor):
 
+    # Constructor del visitor:
     def __init__(self):
         self.call_stack = []
         self.tf = {}
         self.stack = []
 
 
-    # Visit a parse tree produced by forthParser#numero.
+    # Visitor d'un Número (l'afegeix a la pila)
     def visitNumero(self, ctx):
         [num] = list(ctx.getChildren())
         self.stack.append(int(num.getText()))
         return
 
 
-    # Visit a parse tree produced by forthParser#printstack.
+    # Visitor de l'operador '.s' (mostra el contingut de la pila)
     def visitPrintStack(self, ctx):
         [printstack] = list(ctx.getChildren())
         print(self.stack)
         return
 
 
-    # Visit a parse tree produced by forthParser#pop.
+    # Vistor de l'operador '.' (desempila l'últim element i el mostra)
     def visitPop(self, ctx):
         [pop] = list(ctx.getChildren())
         
@@ -38,17 +39,17 @@ class TreeVisitor(forthVisitor):
         print(self.stack.pop())
         return
 
-    # Visit a parse tree produced by forthParser#cridaFuncio.
+    # Visitor de la crida a una funció (executa el seu codi intern)
     def visitCridaFuncio(self, ctx):
         [id_funcio] = list(ctx.getChildren())
 
         self.call_stack.append(id_funcio.getText())
         self.visit(self.tf[id_funcio.getText()])
         self.call_stack.pop()
-        
         return
     
-    # Visit a parse tree produced by forthParser#op.
+    # Visitor d'un Operador Aritmètic (+, -, *, /, mod): 
+    # desempila els dos elements superiors de la pila i n'emmagatzema el resultat de l'operació.
     def visitOp(self, ctx):
         [operador] = list(ctx.getChildren())
         str_op = operador.getText()
@@ -73,7 +74,7 @@ class TreeVisitor(forthVisitor):
         self.stack.append(res)
         return
 
-    # Visit a parse tree produced by forthParser#rel.
+    # Visitor d'un operador relacional (<, >, <=, >=, ==, <>)
     def visitRel(self, ctx):
         [op] = list(ctx.getChildren())
         
@@ -106,16 +107,21 @@ class TreeVisitor(forthVisitor):
     # A forth, les operacions booleanes es fan bit a bit
     # Això fa que si -1 = true i 0 = false, coincideixin
     # amb les operacions booleanes que fem servir normalment
+
+    # Visitor d'un operador booleà (not, and, or): desempila els operands i fa push del resultat.
     def visitBool(self, ctx:forthParser.BoolContext):
         [op] = list(ctx.getChildren())
         
+        # Si és un 'not' només agafa un paràmetre:
         if op.getText() == 'not':
             if len(self.stack) < 1: raise EmptyStackError()
             val = self.stack.pop()
             self.stack.append(~val)
             return
         
+        # Altrament, ha d'agafar dos paràmetres (a, b):
         if len(self.stack) < 2: raise EmptyStackError()
+
         [a, b] = self.stack[-2:]
         del self.stack[-2:]
 
@@ -125,7 +131,8 @@ class TreeVisitor(forthVisitor):
         
         return
 
-    # Visit a parse tree produced by forthParser#stackOp.
+    # Visitor d'una operació amb l'Stack:
+    #      (swap, dup, over, rot, drop, 2swap, 2dup, 2over, 2drop)
     def visitStackOp(self, ctx):
         [op] = list(ctx.getChildren())
         str_op = op.getText()
@@ -174,21 +181,23 @@ class TreeVisitor(forthVisitor):
             case '2drop':
                 if len(self.stack) < 2: raise EmptyStackError()
                 del self.stack[-2:]
+                
         return
     
-    # Visit a parse tree produced by forthParser#function.
+    # Visitor de la definició d'una funció: l'afegim a la taula de funcions (self.tf)
     def visitFunction(self, ctx):
         [DosPunts, id_funcio, block, PuntIComa] = list(ctx.getChildren())
         self.tf[id_funcio.getText()] = block
         return
     
-
+    # Visitor de la paraula reservada 'recurse': fem una crida a la funció que ja s'està executant.
     def visitRecurse(self, ctx):
         [recurse] = list(ctx.getChildren())
         curr_func = self.call_stack[-1]
         self.visit(self.tf[curr_func])
         return
     
+    # Visitor d'un 'if': en funció de la condició (emmagatzemada a la pila), escollim quin bloc de codi executar. 
     def visitConditional(self, ctx):
         l = list(ctx.getChildren())
         if len(l) == 3: 
@@ -210,6 +219,7 @@ class TreeVisitor(forthVisitor):
         return
 
 def interpret(input: str):
+
     input_stream = InputStream(input)
     lexer = forthLexer(input_stream)
     lexer.removeErrorListeners()
@@ -227,13 +237,8 @@ def interpret(input: str):
             print("Error: Intent de divisió entre zero!")
         except EmptyStackError as e:
             print("Error: Pila buida!")
+        except Exception as e:
+            print("Error: Excepció en temps d'execució!")
     else:
         print(parser.getNumberOfSyntaxErrors(), 'errors de sintaxi.')
         print(tree.toStringTree(recog=parser))
-
-
-
-
-# input_stream = FileStream("tests/input.txt")
-# input_stream = FileStream("tests/funcTest.txt")
-
