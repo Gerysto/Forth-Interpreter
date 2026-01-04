@@ -2,7 +2,7 @@ from antlr4 import *
 from forthVisitor import forthVisitor
 
 class EmptyStackError(RuntimeError):
-    super
+    pass
 
 class TreeVisitor(forthVisitor):
 
@@ -12,20 +12,15 @@ class TreeVisitor(forthVisitor):
         self.tf = {}
         self.stack = []
 
-
     # Visitor d'un Número (l'afegeix a la pila)
     def visitNumero(self, ctx):
         [num] = list(ctx.getChildren())
         self.stack.append(int(num.getText()))
-        return
-
 
     # Visitor de l'operador '.s' (mostra el contingut de la pila)
     def visitPrintStack(self, ctx):
-        [printstack] = list(ctx.getChildren())
+        [print_stack] = list(ctx.getChildren())
         print(self.stack)
-        return
-
 
     # Vistor de l'operador '.' (desempila l'últim element i el mostra)
     def visitPop(self, ctx):
@@ -35,7 +30,6 @@ class TreeVisitor(forthVisitor):
             raise EmptyStackError()
         
         print(self.stack.pop())
-        return
 
     # Visitor de la crida a una funció (executa el seu codi intern)
     def visitCridaFuncio(self, ctx):
@@ -44,10 +38,8 @@ class TreeVisitor(forthVisitor):
         self.call_stack.append(id_funcio.getText())
         self.visit(self.tf[id_funcio.getText()])
         self.call_stack.pop()
-        return
     
-    # Visitor d'un Operador Aritmètic (+, -, *, /, mod): 
-    # desempila els dos elements superiors de la pila i n'emmagatzema el resultat de l'operació.
+    # Visitor d'un Operador Aritmètic (+, -, *, /, mod):
     def visitOp(self, ctx):
         [operador] = list(ctx.getChildren())
         str_op = operador.getText()
@@ -70,7 +62,6 @@ class TreeVisitor(forthVisitor):
                 res = a % b
         
         self.stack.append(res)
-        return
 
     # Visitor d'un operador relacional (<, >, <=, >=, ==, <>)
     def visitRel(self, ctx):
@@ -100,13 +91,7 @@ class TreeVisitor(forthVisitor):
         else:
             self.stack.append(0)
 
-        return
-
-    # A forth, les operacions booleanes es fan bit a bit
-    # Això fa que si -1 = true i 0 = false, coincideixin
-    # amb les operacions booleanes que fem servir normalment
-
-    # Visitor d'un operador booleà (not, and, or): desempila els operands i fa push del resultat.
+    # Visitor d'un operador booleà (not, and, or):
     def visitBool(self, ctx):
         [op] = list(ctx.getChildren())
         
@@ -124,10 +109,8 @@ class TreeVisitor(forthVisitor):
         del self.stack[-2:]
 
         match op.getText(): 
-            case 'and': self.stack.append(a&b)
-            case 'or':  self.stack.append(a|b)
-        
-        return
+            case 'and': self.stack.append(a & b)
+            case 'or':  self.stack.append(a | b)
 
     # Visitor d'una operació amb l'Stack:
     #      (swap, dup, over, rot, drop, 2swap, 2dup, 2over, 2drop)
@@ -179,39 +162,35 @@ class TreeVisitor(forthVisitor):
             case '2drop':
                 if len(self.stack) < 2: raise EmptyStackError()
                 del self.stack[-2:]
-                
-        return
     
     # Visitor de la definició d'una funció: l'afegim a la taula de funcions (self.tf)
     def visitFunction(self, ctx):
-        [DosPunts, id_funcio, block, PuntIComa] = list(ctx.getChildren())
+        [dos_punts, id_funcio, block, punt_i_coma] = list(ctx.getChildren())
         self.tf[id_funcio.getText()] = block
-        return
     
     # Visitor de la paraula reservada 'recurse': fem una crida a la funció que ja s'està executant.
     def visitRecurse(self, ctx):
         [recurse] = list(ctx.getChildren())
         curr_func = self.call_stack[-1]
         self.visit(self.tf[curr_func])
-        return
     
     # Visitor d'un 'if': en funció de la condició (emmagatzemada a la pila), escollim quin bloc de codi executar. 
     def visitConditional(self, ctx):
         l = list(ctx.getChildren())
+        if (len(self.stack) < 1): raise EmptyStackError
+        
         if len(l) == 3: 
-            [IF, blockTrue, ENDIF] = l
-            cond = self.stack.pop()
-
-            if cond != 0 :
-                self.visit(blockTrue)
-
-        elif len(l) == 5:
-            [IF, blockTrue, ELSE, blockFalse, ENDIF] = l
+            [IF, block_true, ENDIF] = l
             cond = self.stack.pop()
 
             if cond != 0:
-                self.visit(blockTrue)
+                self.visit(block_true)
+
+        elif len(l) == 5:
+            [IF, block_true, ELSE, block_false, ENDIF] = l
+            cond = self.stack.pop()
+
+            if cond != 0:
+                self.visit(block_true)
             else:
-                self.visit(blockFalse)
-        
-        return
+                self.visit(block_false)

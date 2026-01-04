@@ -3,14 +3,14 @@
 **Autor:** Gerard Félez Guerrero (gerard.felez@estudiantat.upc.edu)
 
 ## Descripció
-
+----
 Aquest projecte és un interpret d'una versió reduïda del llenguatge de programació Forth, desenvolupat per la pràctica de l'assignatura _Llenguatges de Programació_. Les funcionalitats del llenguatge Forth implementades són les descrites al repositori amb l'enunciat de la pràctica: [repositori amb l'enunciat](
-https://github.com/gebakx/lp-mini-forth?tab=readme-ov-file). Però també es cobreixen a l'apartat d'**Implementació** d'aquest document.
+https://github.com/gebakx/lp-mini-forth?tab=readme-ov-file). Però també es cobreixen a l'apartat d'Implementació d'aquest document.
 
 
 ## Instal·lació
-
-Per poder executar el codi de la pràctica, cal tenir instal·lat `python3` i la llibreria `antlr4`. En dispositius linux basats en _Debian_ o _Ubuntu_ es pot obtenir ANTLR4 amb les comandes següents:
+----
+Per poder executar el codi de la pràctica, cal tenir instal·lat `python3` i la llibreria `antlr4`. En dispositius linux basats en _Debian_ o _Ubuntu_ es pot obtenir ANTLR4 seguint el procediment següent:
 
 Instal·lació de python _pip_:
 
@@ -40,7 +40,7 @@ source lp/bin/activate
 ```
 
 ## Utilització
-
+-----
 Un cop instal·lat el programari, per executar el codi només cal:
 
 1. Generar els fitxers d'_antlr_:
@@ -84,7 +84,7 @@ En l'exemple anterior, `factorial.fth` contenia el següent codi, que calcula `4
 ```
 
 ## Jocs de prova
-
+----
 Aquest projecte inclou també un conjunt de jocs de prova implementats amb doctests de python. Vegeu el fitxer [test.txt](test.txt), que els conté.
 
 Per executar-los, només cal escriure la comanda:
@@ -109,13 +109,18 @@ He dividit els jocs de prova en dues categories:
 Aquests jocs de prova estàn pensats per garantir que, si qualsevol funcionalitat estiguès mal implementada, algun dels tests falli.
 
 ## Implementació
+----
+El codi del projecte està dividit en tres fitxers: 
+- [forth.py](forth.py): Conté, únicament, la funció `interpret()`
+- [forthTreeVisitor.py](forthTreeVisitor.py): Conté el codi del TreeVisitor per recòrrer l'arbre de sintaxi generat pel parser.
+- [forth.g4](forth.g4): Conté les regles de la gramàtica del llenguatge.
 
 #### Arquitectura general:
 
 El flux d'execució és el següent:
 1. **Anàlisi lèxic i sintàctic:** La funció `interpret()` reb el codi com un `string` i crea un `forthLexer` i un `forthParser`, per generar els tokens i l'arbre de sintàxi, respectivament. En cas que es detectin errors de sintàxi, s'informa a l'usuari.
 
-2. **Execució:** En cas que l'ànalisi sigui correcte, es recorre l'arbre de sintàxi amb un Visitor que manté la següent informació:
+2. **Execució:** En cas que l'ànalisi sigui correcte, es recorre l'arbre de sintàxi amb un TreeVisitor que manté la següent informació:
       - `stack`: Pila principal on forth emmagatzema les dades (nombres enters)
       - `tf`: taula de funcions (diccionari que associa els noms de les funcions amb els seus blocs d'execució).
       - `call_stack`: Una pila de crides per gestionar les funcions i la recursivitat.
@@ -186,10 +191,10 @@ Això permet que la paraula `recurse` i les estructures condicionals `if..else..
 Per acabar, al final del fitxer de la gramàtica, he afegit una regla `LEXICAL_ERROR` que permet que el parseig no acabi després de trobar el primer error lèxic. D'aquesta manera, en cas de tenir més d'un error, es mostraran tots (no només el primer).
 
 ## Decisions de disseny
-
+----
 Durant l'elaboració del projecte, he hagut de prendre diverses decisions pel meu compte allà on la documentació de la pràctica no especificava el funcionament exacte de certes situacions.
 
-- **Operacions booleanes:** A la pràctica s'explica que, a Forth els booleans `cert` i `fals` es codifiquen com `-1` i `0`, respectivament. Si més no, no s'especifica què ha de passar quan s'intenta aplicar una operació booleana com `and`, `or` o `not` sobre qualsevol altre valor enter. Investigant una mica, he trobat que es van escollir els valors `-1` i `0` per fer que les operacions amb booleans es poguèssin implementar com a operacions bit-a-bit i, és per aquesta raó que ho he implementat així.  
+- **Operacions booleanes:** A la pràctica s'explica que, a Forth els booleans `cert` i `fals` es codifiquen com `-1` i `0`, respectivament. Si més no, no s'especifica què ha de passar quan s'intenta aplicar una operació booleana com `and`, `or` o `not` sobre qualsevol altre valor enter. Investigant una mica, he trobat que es van escollir els valors `-1` i `0` per fer que les operacions amb booleans es poguèssin implementar com a operacions bit-a-bit i, és per aquesta raó que jo ho he implementat així.
 
 - **Recursivitat:** Per la forma com he implementat les crides a funcions, es pot fer recursivitat sense utilitzar la paraula reservada `recurse`. Es pot cridar directament a una funció des del seu propi cos. Això s'allunya del funcionament clàssic de _Forth_, però trobo que és la forma més elegant de fer-ho utilitzant les eines d'antlr4.
   
