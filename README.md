@@ -188,6 +188,8 @@ on `block` és un conjunt de `statements`. Cadascun dels quals pot ser:
 
 Això permet que la paraula `recurse` i les estructures condicionals `if..else..endif`només es puguin fer servir dins de funcions (altrament es consideraria un error sintàctic).
 
+També tinc les regles bàsiques per definir què és un numero `NUM` (una seqüència de digits que pot començar pel signe `-`), què és un identificador `ID` (una seqüència de nombres i/o lletres minúscules i/o majúscules), caràcters a ignorar (com ara espais, tabuladors o salts de línia) i comentaris (que també s'ignoren).
+
 Per acabar, al final del fitxer de la gramàtica, he afegit una regla `LEXICAL_ERROR` que permet que el parseig no acabi després de trobar el primer error lèxic. D'aquesta manera, en cas de tenir més d'un error, es mostraran tots (no només el primer).
 
 ## Decisions de disseny

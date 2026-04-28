@@ -47,8 +47,10 @@ recurse : 'recurse'
 conditional : 'if' block ('else' block)? 'endif'
             ;
 
+
 NUM : '-'?[0-9]+ ;
-ID : [a-zA-Z]+ ;
+ID : [0-9a-zA-Z]+ ;
 WS : [ \t\n\r]+ -> skip ;
+COMENTARI : '(' .*? ')' -> skip ;
 
 LEXICAL_ERROR : . ;

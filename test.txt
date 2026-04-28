@@ -80,10 +80,12 @@
 #   - multiplicació '*', mòdul 'mod'
 #   - dup, 2dup
 #   - relacionals/booleans '<', '>', i 'not'
-#   - 
+#   - comentaris '(', ')'
 
 >>> data = '\n'.join([
+... '(funció per comprovar si un nombre divideix un altre)',
 ... ': divides 2dup mod if 0 else -1 endif ;',
+... '(funció recursiva per comprovar si un nombre es primer)',
 ... ': isprimerec ',
 ... '    2dup dup * >',
 ... '    if',
@@ -91,6 +93,7 @@
 ... '        if 1 + recurse endif',
 ... '    endif ;',
 ... ': isprime 2 isprimerec dup * < ;',
+... '(Proves de la funció)',
 ... '2 isprime .',
 ... '6 isprime .',
 ... '17 isprime .',
@@ -279,6 +282,23 @@
 >>> interpret('-1 not .s')
 [0]
 
+# ------------------ Comentaris ------------------ #
+
+
+# Comentari amb text normal:
+>>> interpret('1 2 3 .s (això només és un comentari :D) .s')
+[1, 2, 3]
+[1, 2, 3]
+
+# Comentari amb codi:
+>>> interpret('1 2 3 .s (2dup 4 * 5 + 2 6 * .s : func 0 1 .s ; func) .s')
+[1, 2, 3]
+[1, 2, 3]
+
+# Comentari amb codi dins d'una funció:
+>>> interpret(':f (2dup 4 * 5 + 2 6 * .s : func 0 1 .s ; func) ; 1 2 3 .s f .s')
+[1, 2, 3]
+[1, 2, 3]
 
 # ------------------ Errors d'execució ------------------ #
 
